@@ -4,7 +4,7 @@ import argparse, os, pathlib, random
 from datetime import datetime, timedelta, date
 import numpy as np
 from faker import Faker
-from mimesis import Person, Address
+from mimesis import Person, Address, Datetime
 import rstr
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -40,14 +40,14 @@ def main():
 
     #Products
     fake = Faker('en_AU')
-    #mime = Person('en_AU')
+    #mime = Person(')
     products_path = out/'products.csv'
     with products_path.open('w', encoding='utf-8') as f:
         f.write('product_id,sku,name,category,subcategory,current_price,currency,is_discontinued,introduced_dt,discontinued_dt\n')
         for i in range(1, 80001):  # TODO raise to 80_000
             sku = 'SKU-' + rstr.rstr('[A-Z0-9]',8)
-            category = fake.random_company_product()
-            sub_category = fake.random_company_product()
+            category = fake.administrative_unit()
+            sub_category = fake.administrative_unit()
             current_price = fake.numerify()
             currency = fake.currency_name()
             is_discontinued = fake.boolean()
@@ -120,23 +120,37 @@ def main():
     
     #Events (json format)
     
+   # fake = Faker('en_AU')
+   # headers ={
+   #         "event_id": "",
+   #         "event_ts": "",
+   #         "event_type": "",
+   #         "user_id": "",
+   #         "session_id": ""
+   #         }
+   # events_path = out/'events.json'
+   # with events_path.open('w', encoding='utf-8') as f:
+   #     for i in range(1, 1001):  
+   #         headers['event_id'] = "udonis"
+   #         headers['event_ts'] = "udonis"
+   #         headers['event_type'] = "udonis"
+   #         headers['user_id'] = "udonis"
+   #         headers['session_id'] = "udonis"
+   #     f.write(json.dump(headers,f,indent=4))
+    
+    #Sensors
     fake = Faker('en_AU')
-    headers ={
-            "event_id": "",
-            "event_ts": "",
-            "event_type": "",
-            "user_id": "",
-            "session_id": ""
-            }
-    events_path = out/'events.json'
-    with events_path.open('w', encoding='utf-8') as f:
-        for i in range(1, 1001):  
-            i['event_id'] = {'occupation':'Engineer'}
-            i['event_ts'] = {'occupation':'Engineer'}
-            i['event_type'] = {'occupation':'Engineer'}
-            i['user_id'] = {'occupation':'Engineer'}
-            i['session_id'] = {'occupation':'Engineer'}
-        f.write(json.dump(headers,f,indent=4))
+    sensors_path = out/'sensors.csv'
+    with sensors_path.open('w', encoding='utf-8') as f:
+        f.write('sensor_ts,store_id,shelf_id,temperature_c,humidity_pct,battery_mv\n')
+        for i in range(1, 4000001):  
+            sensor_ts = fake.date_time()
+            store_id = fake.numerify()
+            shelf_id = fake.numerify()
+            temperature_c = np.random.normal() * 100
+            humidity_pct = np.random.normal() * 100
+            battery_mv = fake.numerify()
+            f.write(f"{i},{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
  
 
 
