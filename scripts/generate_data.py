@@ -152,6 +152,16 @@ def main():
             battery_mv = fake.numerify()
             f.write(f"{i},{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
  
+    #Exchange Rates
+    fake = Faker('en_AU')
+    exchange_rates_path = out/'exchange_rates.csv'
+    with exchange_rates_path.open('w', encoding='utf-8') as f:
+        f.write('date,currency,rate_to_aud\n')
+        for i in range(1, 1101):  
+            date_var = fake.date()
+            currency = fake.currency_name()
+            rate_to_aud = fake.numerify()
+            f.write(f"{date_var},{currency},{rate_to_aud}\n")
 
 
     # Shipments parquet sample
