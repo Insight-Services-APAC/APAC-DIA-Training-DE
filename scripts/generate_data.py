@@ -44,15 +44,15 @@ def main():
     products_path = out/'products.csv'
     with products_path.open('w', encoding='utf-8') as f:
         f.write('product_id,sku,name,category,subcategory,current_price,currency,is_discontinued,introduced_dt,discontinued_dt\n')
-        for i in range(1, 80001):  # TODO raise to 80_000
+        for i in range(1, 25001):  # TODO raise to 80_000
             sku = 'SKU-' + rstr.rstr('[A-Z0-9]',8)
             category = fake.administrative_unit()
             sub_category = fake.administrative_unit()
-            current_price = fake.numerify()
+            current_price = fake.numerify() if random.random()>0.1 else 'NULL'
             currency = fake.currency_name()
             is_discontinued = fake.boolean()
-            introduced_dt = fake.date()
-            discontinued_dt = fake.date()
+            introduced_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
+            discontinued_dt = fake.date_between(start_date = introduced_dt, end_date = introduced_dt + timedelta(days=365))
             f.write(f"{i},{sku},{fake.name()},{category},{sub_category},{current_price},{currency},{is_discontinued},{introduced_dt},{discontinued_dt}\n")
     
      #Stores
@@ -68,8 +68,8 @@ def main():
             state = fake.state()
             latitude = -44 + random.random()*10
             longitude = 112 + random.random()*40
-            open_dt = fake.date()
-            close_dt = fake.date()
+            open_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
+            close_dt = fake.date_between(start_date = open_dt, end_date = open_dt + timedelta(days=720))
             f.write(f"{i},{store_code},{name},{channel},{region},{state},{latitude},{longitude},{open_dt},{close_dt}\n")
     
      #Suppliers
@@ -93,8 +93,8 @@ def main():
     with orders_header_path.open('w', encoding='utf-8') as f:
         f.write('order_id,order_ts,order_dt_local,customer_id,store_id,channel,payment_method,coupon_code,shipping_fee,currency\n')
         for i in range(1, 1000001):  
-            order_ts = fake.date_time()
-            order_dt_local = fake.date()
+            order_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
+            order_dt_local = fake.date_between(start_date = order_ts, end_date = order_ts)
             customer_id = fake.numerify()
             store_id =  fake.numerify()
             channel = fake.area_code()
@@ -144,11 +144,11 @@ def main():
     with sensors_path.open('w', encoding='utf-8') as f:
         f.write('sensor_ts,store_id,shelf_id,temperature_c,humidity_pct,battery_mv\n')
         for i in range(1, 4000001):  
-            sensor_ts = fake.date_time()
+            sensor_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31)) if random.random()>0.1 else 'invalid date'
             store_id = fake.numerify()
             shelf_id = fake.numerify()
-            temperature_c = np.random.normal() * 100
-            humidity_pct = np.random.normal() * 100
+            temperature_c = random.uniform(10,40) #+ "degrees celsius"
+            humidity_pct = random.uniform(0, 100) #+ "%"
             battery_mv = fake.numerify()
             f.write(f"{i},{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
  
