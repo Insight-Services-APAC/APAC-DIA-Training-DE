@@ -32,6 +32,8 @@ def main():
         f.write('customer_id,natural_key,first_name,last_name,email,phone,address_line1,address_line2,city,state_region,postcode,country_code,latitude,longitude,birth_date,join_ts,is_vip,gdpr_consent\n')
         for i in range(1, 80001):  # TODO raise to 80_000
             nk = 'CUST-' + rstr.rstr('A-Z0-9', 8)
+            first_name = fake.first_name()
+            last_name = fake.last_name()
             email = fake.email() if random.random()>0.1 else 'bad_email'
             lat = -44 + random.random()*10; lon = 112 + random.random()*40
             birth = date(1960,1,1) + timedelta(days=random.randint(0, 20000))
@@ -48,11 +50,11 @@ def main():
             sku = 'SKU-' + rstr.rstr('[A-Z0-9]',8)
             category = fake.administrative_unit()
             sub_category = fake.administrative_unit()
-            current_price = fake.numerify() if random.random()>0.1 else 'NULL'
+            current_price = fake.numerify() if random.random()>0.05 else 'invalidL'
             currency = fake.currency_name()
             is_discontinued = fake.boolean()
             introduced_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
-            discontinued_dt = fake.date_between(start_date = introduced_dt, end_date = introduced_dt + timedelta(days=365))
+            discontinued_dt = fake.date_between(start_date = introduced_dt, end_date = introduced_dt + timedelta(days=365)) if random.random()>0.1 else 'NULL'
             f.write(f"{i},{sku},{fake.name()},{category},{sub_category},{current_price},{currency},{is_discontinued},{introduced_dt},{discontinued_dt}\n")
     
      #Stores
@@ -66,8 +68,8 @@ def main():
             channel = fake.area_code()
             region = fake.administrative_unit()
             state = fake.state()
-            latitude = -44 + random.random()*10
-            longitude = 112 + random.random()*40
+            latitude = -44 + random.random()*10 if random.random()>0.05 else 'out of range'
+            longitude = 112 + random.random()*40 if random.random()>0.05 else 'out of range'
             open_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
             close_dt = fake.date_between(start_date = open_dt, end_date = open_dt + timedelta(days=720))
             f.write(f"{i},{store_code},{name},{channel},{region},{state},{latitude},{longitude},{open_dt},{close_dt}\n")
@@ -87,16 +89,14 @@ def main():
     
     #Orders Header
     fake = Faker('en_AU')
-    #peyk = Person('en_AU')
-    #add = Address('en_AU')
     orders_header_path = out/'orders_header.csv'
     with orders_header_path.open('w', encoding='utf-8') as f:
         f.write('order_id,order_ts,order_dt_local,customer_id,store_id,channel,payment_method,coupon_code,shipping_fee,currency\n')
         for i in range(1, 1000001):  
             order_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
             order_dt_local = fake.date_between(start_date = order_ts, end_date = order_ts)
-            customer_id = fake.numerify()
-            store_id =  fake.numerify()
+            customer_id = fake.numerify() if random.random()>0.1 else 'invalid id'
+            store_id =  fake.numerify() if random.random()>0.1 else 'invalid id'
             channel = fake.area_code()
             payment_method = fake.currency_code()
             coupon_code = fake.currency_code()
