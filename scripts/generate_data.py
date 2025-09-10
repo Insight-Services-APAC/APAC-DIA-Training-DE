@@ -93,6 +93,7 @@ def main():
     with orders_header_path.open('w', encoding='utf-8') as f:
         f.write('order_id,order_ts,order_dt_local,customer_id,store_id,channel,payment_method,coupon_code,shipping_fee,currency\n')
         for i in range(1, 1000001):  
+            order_id = i 
             order_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
             order_dt_local = fake.date_between(start_date = order_ts, end_date = order_ts)
             customer_id = fake.numerify() if random.random()>0.1 else 'invalid id'
@@ -111,7 +112,7 @@ def main():
         f.write('order_id,line_number,product_id,qty,unit_price,line_discount_pct,tax_pct\n')
         for i in range(1, 4000001):  
             line_number = fake.random_number()
-            product_id = fake.random_number()
+            product_id = fake.random_number() if random.random()>0.1 else 'invalid id'
             qty = fake.numerify()
             unit_price = fake.numerify()
             line_discount_pct = random.random() * 100
@@ -144,13 +145,13 @@ def main():
     with sensors_path.open('w', encoding='utf-8') as f:
         f.write('sensor_ts,store_id,shelf_id,temperature_c,humidity_pct,battery_mv\n')
         for i in range(1, 4000001):  
-            sensor_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31)) if random.random()>0.1 else 'invalid date'
+            sensor_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31)) if random.random()>0.1 else 'missing date'
             store_id = fake.numerify()
             shelf_id = fake.numerify()
-            temperature_c = random.uniform(10,40) #+ "degrees celsius"
-            humidity_pct = random.uniform(0, 100) #+ "%"
+            temperature_c =  random.uniform(10,40) if random.random()>0.05 else 'out of range'
+            humidity_pct = random.uniform(0,100) if random.random()>0.05 else 'out of range'
             battery_mv = fake.numerify()
-            f.write(f"{i},{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
+            f.write(f"{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
  
     #Exchange Rates
     fake = Faker('en_AU')
