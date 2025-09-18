@@ -31,9 +31,7 @@ def init_manifest(conn):
         CREATE TABLE IF NOT EXISTS manifest_processed_files (
             src_path TEXT PRIMARY KEY,
             processed_at TIMESTAMP,
-            row_count BIGINT,
-            reject_count BIGINT,
-            status TEXT
+            row_count BIGINT
         )
     ''')
 
@@ -46,7 +44,8 @@ def write_parquet_partitioned(table, base_path, partitioning=None):
 def write_delta(table, base_path, mode='append', partition_by=None, merge_schema=False):
     if write_deltalake is None:
         raise RuntimeError('deltalake not installed')
-    write_deltalake(str(base_path), table=table, mode=mode, partition_by=partition_by or [], overwrite_schema=False, engine='rust', schema_mode='merge' if merge_schema else 'fail')
+    write_deltalake(str(base_path), table, mode=mode, partition_by=partition_by or [])
+
 def load_customers(raw_root, lake_root, conn):
     src = raw_root/'customers.csv'
     if not src.exists(): return
@@ -172,7 +171,7 @@ products_schema = pa.schema([
     pa.field("name", pa.string()),
     pa.field("category", pa.string()),
     pa.field("subcategory", pa.string()),
-    pa.field("current_price", pa.decimal128(12, 4)),
+    pa.field("current_price", pa.decimal128(12, 4)),     
     pa.field("currency", pa.string()),
     pa.field("is_discontinued", pa.bool_()),
     pa.field("introduced_dt", pa.date32()),
@@ -186,8 +185,8 @@ stores_schema = pa.schema([
     pa.field("channel", pa.string()),
     pa.field("region", pa.string()),
     pa.field("state", pa.string()),
-    pa.field("latitude", pa.float64()),
-    pa.field("longitude", pa.float64()),
+    pa.field("latitude", pa.float64()),     
+    pa.field("longitude", pa.float64()),    
     pa.field("open_dt", pa.date32()),
     pa.field("close_dt", pa.date32()),
 ])

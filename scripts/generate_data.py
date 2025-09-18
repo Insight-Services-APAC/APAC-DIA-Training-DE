@@ -50,7 +50,7 @@ def main():
             sku = 'SKU-' + rstr.rstr('[A-Z0-9]',8)
             category = fake.administrative_unit()
             sub_category = fake.administrative_unit()
-            current_price = fake.numerify() if random.random()>0.05 else 'invalidL'
+            current_price =  random.uniform(0,10000) #if random.random()>0.05 else 0.00
             currency = fake.currency_name()
             is_discontinued = fake.boolean()
             introduced_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
@@ -68,8 +68,8 @@ def main():
             channel = fake.area_code()
             region = fake.administrative_unit()
             state = fake.state()
-            latitude = -44 + random.random()*10 if random.random()>0.05 else 'out of range'
-            longitude = 112 + random.random()*40 if random.random()>0.05 else 'out of range'
+            latitude = -44 + random.random()*10 if random.random()>0.05 else 0
+            longitude = 44 + random.random()*10 if random.random()>0.05 else 0 #112 + random.random()*40 if random.random()>0.05 else 0
             open_dt = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
             close_dt = fake.date_between(start_date = open_dt, end_date = open_dt + timedelta(days=720))
             f.write(f"{i},{store_code},{name},{channel},{region},{state},{latitude},{longitude},{open_dt},{close_dt}\n")
@@ -112,11 +112,11 @@ def main():
         f.write('order_id,line_number,product_id,qty,unit_price,line_discount_pct,tax_pct\n')
         for i in range(1, 4000001):  
             line_number = fake.random_number()
-            product_id = fake.random_number() if random.random()>0.1 else 'invalid id'
+            product_id = fake.random_number() if random.random()>0.1 else 0
             qty = fake.numerify()
-            unit_price = fake.numerify()
-            line_discount_pct = random.random() * 100
-            tax_pct = random.random() * 100
+            unit_price = random.uniform(0,10000)
+            line_discount_pct = random.uniform(0,100)
+            tax_pct = random.uniform(0,100)
             f.write(f"{i},{line_number},{product_id},{qty},{unit_price},{line_discount_pct},{tax_pct}\n")
     
     #Events (json format)
@@ -145,11 +145,11 @@ def main():
     with sensors_path.open('w', encoding='utf-8') as f:
         f.write('sensor_ts,store_id,shelf_id,temperature_c,humidity_pct,battery_mv\n')
         for i in range(1, 4000001):  
-            sensor_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31)) if random.random()>0.1 else 'missing date'
+            sensor_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31)) #if random.random()>0.1 else datetime(1999,1,1)
             store_id = fake.numerify()
             shelf_id = fake.numerify()
-            temperature_c =  random.uniform(10,40) if random.random()>0.05 else 'out of range'
-            humidity_pct = random.uniform(0,100) if random.random()>0.05 else 'out of range'
+            temperature_c =  random.uniform(10,40) if random.random()>0.05 else 0
+            humidity_pct = random.uniform(0,100) if random.random()>0.05 else 0
             battery_mv = fake.numerify()
             f.write(f"{sensor_ts},{store_id},{shelf_id},{temperature_c},{humidity_pct},{battery_mv}\n")
  
