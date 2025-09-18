@@ -3,7 +3,9 @@ local_duckdb:
   outputs:
     dev:
       type: duckdb
-      path: ../duckdb/warehouse.duckdb
+      path: 'duckdb/warehouse.duckdb'
       threads: 4
       extensions:
         - delta
+        - httpfs
+        - parquet

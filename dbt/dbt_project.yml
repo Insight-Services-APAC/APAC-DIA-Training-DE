@@ -1,4 +1,4 @@
-name: 'local_de_assessment'
+name: 'APAC-DIA-TRAINING-DE'
 version: '1.0.0'
 config-version: 2
 
@@ -10,15 +10,13 @@ test-paths: ['tests']
 analysis-paths: ['analysis']
 macro-paths: ['macros']
 seed-paths: ['seeds']
+
 target-path: 'target'
-clean-targets: ['target']
+clean-targets:
+  - "target"
+  - "dbt_packages"
 
 models:
-  local_de_assessment:
-    +materialized: view
-    staging:
-      +schema: stg
-    silver:
-      +schema: silver
-    gold:
-      +schema: gold
+  APAC-DIA-TRAINING-DE:
+    +materialized: table
+
