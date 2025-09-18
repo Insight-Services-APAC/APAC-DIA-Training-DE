@@ -1,0 +1,20 @@
+sources:
+  - name: warehouse
+    description: "DE assessment warehouse"
+    tables:
+      - name: customers
+        identifier: customers
+      - name: products
+        identifier: products
+      - name: suppliers
+        identifier: suppliers
+      - name: stores
+        identifier: stores
+      - name: orders_lines
+        identifier: orders_lines
+      - name: orders_headers
+        identifier: orders_headers
+      - name: sensors
+        identifier: sensors
+      - name: exchange_rates
+        identifier: exchange_rates

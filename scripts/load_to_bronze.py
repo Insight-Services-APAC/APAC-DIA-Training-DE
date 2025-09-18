@@ -28,12 +28,20 @@ def ensure_dirs(lake_root):
 
 def init_manifest(conn):
     conn.execute('''
-        CREATE TABLE IF NOT EXISTS manifest_processed_files (
+        CREATE OR REPLACE TABLE manifest_processed_files (
             src_path TEXT PRIMARY KEY,
             processed_at TIMESTAMP,
             row_count BIGINT
         )
     ''')
+
+def ingestToTable(conn, tableName):
+    fileName = f"data_raw/{tableName}.csv"
+    conn.execute(f"CREATE TABLE IF NOT EXISTS {tableName} AS SELECT * FROM read_csv('{fileName}')")
+
+def ingestToTableXLSX(conn, tableName):
+    fileName = f"data_raw/{tableName}.xlsx"
+    conn.execute(f"CREATE TABLE IF NOT EXISTS {tableName} AS SELECT * FROM read_xlsx('{fileName}')")
 
 def already_processed(conn, p): return conn.execute("SELECT 1 FROM manifest_processed_files WHERE src_path = ?", [str(p)]).fetchone() is not None
 def mark_processed(conn, p, n): conn.execute("INSERT OR REPLACE INTO manifest_processed_files VALUES (?, ?, ?)", [str(p), dt.datetime.utcnow(), n])
@@ -44,7 +52,11 @@ def write_parquet_partitioned(table, base_path, partitioning=None):
 def write_delta(table, base_path, mode='append', partition_by=None, merge_schema=False):
     if write_deltalake is None:
         raise RuntimeError('deltalake not installed')
+<<<<<<< HEAD
     write_deltalake(str(base_path), table, mode=mode, partition_by=partition_by or [])
+=======
+    write_deltalake(str(base_path), table, mode=mode,  partition_by=partition_by or [])
+>>>>>>> 676f900b7d882c7e5e0866e494857a74ec412d15
 
 def load_customers(raw_root, lake_root, conn):
     src = raw_root/'customers.csv'
@@ -58,6 +70,7 @@ def load_customers(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'customers'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'customers')
     mark_processed(conn, src, len(tbl))
 
 def load_products(raw_root, lake_root, conn):
@@ -72,6 +85,7 @@ def load_products(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'products'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'products')
     mark_processed(conn, src, len(tbl))
 
 def load_stores(raw_root, lake_root, conn):
@@ -86,6 +100,7 @@ def load_stores(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'stores'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'stores')
     mark_processed(conn, src, len(tbl))
 
 def load_suppliers(raw_root, lake_root, conn):
@@ -100,20 +115,22 @@ def load_suppliers(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'suppliers'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'suppliers')
     mark_processed(conn, src, len(tbl))
 
-def load_orders_headers(raw_root, lake_root, conn):
-    src = raw_root/'orders_headers.csv'
+def load_orders_header(raw_root, lake_root, conn):
+    src = raw_root/'orders_header.csv'
     if not src.exists(): return
     if already_processed(conn, src): return
     tbl = pacsv.read_csv(src, read_options=pacsv.ReadOptions(encoding='utf-8'))
     tbl = tbl.cast(orders_header_schema, safe=False)
     now = pa.scalar(dt.datetime.utcnow(), type=pa.timestamp('us'))
     tbl = tbl.append_column('ingestion_ts', pa.array([now.as_py()]*len(tbl), type=pa.timestamp('us')))
-    pq_base = lake_root/'bronze'/'parquet'/'orders_headers'
-    dl_base = lake_root/'bronze'/'delta'/'orders_headers'
+    pq_base = lake_root/'bronze'/'parquet'/'orders_header'
+    dl_base = lake_root/'bronze'/'delta'/'orders_header'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'orders_header')
     mark_processed(conn, src, len(tbl))
 
 def load_orders_lines(raw_root, lake_root, conn):
@@ -128,6 +145,7 @@ def load_orders_lines(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'orders_lines'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'orders_lines')
     mark_processed(conn, src, len(tbl))
 
 def load_sensors(raw_root, lake_root, conn):
@@ -142,6 +160,22 @@ def load_sensors(raw_root, lake_root, conn):
     dl_base = lake_root/'bronze'/'delta'/'sensors'
     write_parquet_partitioned(tbl, pq_base, partitioning=None)
     write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'sensors')
+    mark_processed(conn, src, len(tbl))
+
+def load_exchange_rates(raw_root, lake_root, conn):
+    src = raw_root/'exchange_rates.csv'
+    if not src.exists(): return
+    if already_processed(conn, src): return
+    tbl = pacsv.read_csv(src, read_options=pacsv.ReadOptions(encoding='utf-8'))
+    tbl = tbl.cast(exchange_rates_schema, safe=False)
+    now = pa.scalar(dt.datetime.utcnow(), type=pa.timestamp('us'))
+    tbl = tbl.append_column('ingestion_ts', pa.array([now.as_py()]*len(tbl), type=pa.timestamp('us')))
+    pq_base = lake_root/'bronze'/'parquet'/'exchange_rates'
+    dl_base = lake_root/'bronze'/'delta'/'exchange_rates'
+    write_parquet_partitioned(tbl, pq_base, partitioning=None)
+    write_delta(tbl, dl_base, mode='append')
+    ingestToTable(conn,'exchange_rates')
     mark_processed(conn, src, len(tbl))
 
 customers_schema = pa.schema([
@@ -275,9 +309,10 @@ def main():
     load_products(raw_root, lake_root, conn)
     load_stores(raw_root, lake_root, conn)
     load_suppliers(raw_root, lake_root, conn)
-    load_orders_headers(raw_root, lake_root, conn)
+    load_orders_header(raw_root, lake_root, conn)
     load_orders_lines(raw_root, lake_root, conn)
     load_sensors(raw_root, lake_root, conn)
+    load_exchange_rates(raw_root, lake_root, conn)
 
     print("✅ Bronze load completed for implemented loaders (extend for all tables).")
 

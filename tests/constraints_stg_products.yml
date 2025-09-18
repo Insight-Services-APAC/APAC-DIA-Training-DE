@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: stg_products
+    description: "Basic constraints for staging products"
+    tests:
+      - unique:
+          column_name: product_id
+      - not_null:
+          column_name: product_id

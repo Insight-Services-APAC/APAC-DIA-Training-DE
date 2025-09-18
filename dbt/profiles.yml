@@ -1,0 +1,11 @@
+local_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'duckdb/warehouse.duckdb'
+      threads: 4
+      extensions:
+        - delta
+        - httpfs
+        - parquet

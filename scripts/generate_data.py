@@ -93,15 +93,14 @@ def main():
     with orders_header_path.open('w', encoding='utf-8') as f:
         f.write('order_id,order_ts,order_dt_local,customer_id,store_id,channel,payment_method,coupon_code,shipping_fee,currency\n')
         for i in range(1, 1000001):  
-            order_id = i 
-            order_ts = fake.date_between_dates(date_start=datetime(2000,1,1), date_end=datetime(2025,12,31))
+            order_ts = datetime(2024,1,1) + timedelta(days=random.randint(0, 400), seconds=random.randint(0, 86399))
             order_dt_local = fake.date_between(start_date = order_ts, end_date = order_ts)
-            customer_id = fake.numerify() if random.random()>0.1 else 'invalid id'
-            store_id =  fake.numerify() if random.random()>0.1 else 'invalid id'
+            customer_id = fake.numerify() if random.random()>0.1 else 0
+            store_id =  fake.numerify() if random.random()>0.1 else 0
             channel = fake.area_code()
             payment_method = fake.currency_code()
             coupon_code = fake.currency_code()
-            shipping_fee = fake.numerify()
+            shipping_fee = random.uniform(0,10000)
             currency = fake.currency_name()
             f.write(f"{i},{order_ts},{order_dt_local},{customer_id},{store_id},{channel},{payment_method},{coupon_code},{shipping_fee},{currency}\n")
     
@@ -161,20 +160,20 @@ def main():
         for i in range(1, 1101):  
             date_var = fake.date()
             currency = fake.currency_name()
-            rate_to_aud = fake.numerify()
+            rate_to_aud = random.uniform(0,10000)
             f.write(f"{date_var},{currency},{rate_to_aud}\n")
 
 
     # Shipments parquet sample
-    tbl = pa.table({
-        'shipment_id': pa.array(range(1, 10001), type=pa.int64()),
-        'order_id': pa.array(range(1, 10001), type=pa.int64()),
-        'carrier': pa.array(['AUSPOST']*10000, type=pa.string()),
-        'shipped_at': pa.array([datetime(2024,1,1)+timedelta(days=i%90) for i in range(10000)], type=pa.timestamp('us')),
-        'delivered_at': pa.array([datetime(2024,1,2)+timedelta(days=i%90) for i in range(10000)], type=pa.timestamp('us')),
-        'ship_cost': pa.array([1995]*10000, type=pa.int64()).cast(pa.decimal128(12,2)),
-    })
-    pq.write_table(tbl, out/'shipments.parquet', compression='snappy')
+    #tbl = pa.table({
+    #    'shipment_id': pa.array(range(1, 10001), type=pa.int64()),
+    #    'order_id': pa.array(range(1, 10001), type=pa.int64()),
+    #    'carrier': pa.array(['AUSPOST']*10000, type=pa.string()),
+    #    'shipped_at': pa.array([datetime(2024,1,1)+timedelta(days=i%90) for i in range(10000)], type=pa.timestamp('us')),
+    #    'delivered_at': pa.array([datetime(2024,1,2)+timedelta(days=i%90) for i in range(10000)], type=pa.timestamp('us')),
+    #    'ship_cost': pa.array([1995]*10000, type=pa.int64()).cast(pa.decimal128(12,2)),
+    #})
+    #pq.write_table(tbl, out/'shipments.parquet', compression='snappy')
 
     print(f"✅ Sample raw written to {out}. Expand to required volumes per /docs.")
 if __name__ == '__main__':
